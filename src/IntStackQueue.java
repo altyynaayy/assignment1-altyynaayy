@@ -4,41 +4,75 @@ public class IntStackQueue implements IntQueue{
     public IntStackQueue(){
         s1 = new IntArrayStack();
         s2 = new IntArrayStack();
-        // your code here if needed
+    }
+
+    private void move(){
+        if (s2.empty()) {
+            while (!s1.empty()) {
+                s2.push(s1.pop());
+            }
+        }
     }
 
     @Override
     public void enqueue(int x) {
-        // your code here
+        s1.push(x);
     }
 
     @Override
     public int dequeue() {
-        // your code here
-        return 0;
+        if (empty()) {
+            throw new IllegalStateException("Queue is empty");
+        }
+        move();
+        return s2.pop();
     }
 
     @Override
     public int peek() {
-        // your code here
-        return 0;
+        if (empty()) {
+            throw new IllegalStateException("Queue is empty");
+        }
+        move();
+        return s2.peek();
     }
 
     @Override
     public boolean empty() {
-        // your code here
-        return false;
+        return s1.empty() && s2.empty();
     }
 
     @Override
     public String toString() {
-        // your code here if needed
-        return s1.toString();
+        IntStack all = new IntArrayStack();
+        IntStack temp = new IntArrayStack();
+        while (!s2.empty()) {
+            int x = s2.pop();
+            all.push(x);
+            temp.push(x);
+        }
+        while (!temp.empty()) {
+            s2.push(temp.pop());
+        }
+        while (!s1.empty()) {
+            temp.push(s1.pop());
+        }
+        while (!temp.empty()) {
+            int x = temp.pop();
+            all.push(x);
+            s1.push(x);
+        }
+        return all.toString();
     }
 
     static void main() {
         IntQueue q = new IntStackQueue();
+        q.enqueue(1);
+        q.enqueue(2);
+        q.enqueue(3);
         System.out.println(q);
+        System.out.println(q.dequeue());
+        System.out.println(q.peek());
     }
 
 }

@@ -1,5 +1,3 @@
-import java.util.LinkedList;
-
 public class IntList {
     int size;
     Node head;
@@ -11,7 +9,9 @@ public class IntList {
 
     // creates a list from the elements of an array
     public IntList(int [] array){
-        // your code here
+        size = 0;
+        head = null;
+        addAll(array);
     }
 
     public int getSize() {
@@ -54,53 +54,117 @@ public class IntList {
         return s.toString();
     }
 
+    private Node nodeAt(int i){
+        if (i < 0 || i >= size) {
+            throw new IndexOutOfBoundsException("Index: " + i + ", size: " + size);
+        }
+        Node node = head;
+        for (int j = 0; j < i; j++) {
+            node = node.next;
+        }
+        return node;
+    }
+
     public void add(int i, int x){
-        // your code here
+        if (i < 0 || i > size) {
+            throw new IndexOutOfBoundsException("Index: " + i + ", size: " + size);
+        }
+        if (i == 0) {
+            addFirst(x);
+            return;
+        }
+        Node prev = nodeAt(i - 1);
+        prev.next = new Node(x, prev.next);
+        size++;
     }
 
     public int removeFirst(){
-        // your code here
-        return 0;
+        return remove(0);
     }
 
     public int removeLast(){
-        // your code here
-        return 0;
+        return remove(size - 1);
     }
 
     public int remove(int i){
-        // your code here
-        return 0;
+        Node removed = nodeAt(i);
+        if (i == 0) {
+            head = head.next;
+        } else {
+            nodeAt(i - 1).next = removed.next;
+        }
+        size--;
+        return removed.x;
     }
 
     public int get(int i){
-        // your code here
-        return -1;
+        return nodeAt(i).x;
     }
 
     public int set(int i, int x){
-        // your code here
-        return -1;
+        Node node = nodeAt(i);
+        int old = node.x;
+        node.x = x;
+        return old;
     }
 
     // reverses the list in-place (re-arranges the links)
     public void reverse(){
-        // your code here
+        Node prev = null;
+        Node current = head;
+        while (current != null) {
+            Node next = current.next;
+            current.next = prev;
+            prev = current;
+            current = next;
+        }
+        head = prev;
     }
 
     // removes all elements that are equal to x
     public void removeElements(int x){
-        // your code here
+        while (head != null && head.x == x) {
+            head = head.next;
+            size--;
+        }
+        Node i = head;
+        while (i != null && i.next != null) {
+            if (i.next.x == x) {
+                i.next = i.next.next;
+                size--;
+            } else {
+                i = i.next;
+            }
+        }
     }
 
     // appends all elements from the array in the same order they appear in the array
     public void addAll(int [] array){
-
+        if (array.length == 0) {
+            return;
+        }
+        int start = 0;
+        if (head == null) {
+            addFirst(array[0]);
+            start = 1;
+        }
+        Node last = nodeAt(size - 1);
+        for (int i = start; i < array.length; i++) {
+            last.next = new Node(array[i], null);
+            last = last.next;
+            size++;
+        }
     }
 
     // coverts the list to an array of values
     public int[] toArray(){
-        return null;
+        int[] result = new int[size];
+        Node node = head;
+        for (int i = 0; i < size; i++) {
+            result[i] = node.x;
+            node = node.next;
+        }
+        return result;
     }
 
     class Node{
